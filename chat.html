@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>临时聊天 - 加密通信</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #f0f2f5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: white;
+    }
+
+    .header-info h1 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 1px;
+    }
+
+    .order-info {
+      font-size: 11px;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .order-id {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .timer-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timer.warning {
+      color: #ffd700;
+    }
+
+    .timer.critical {
+      color: #ff4444;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .encryption-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .encryption-badge .dot {
+      width: 5px;
+      height: 5px;
+      background: #48bb78;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .header-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .header-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: white;
+    }
+
+    .timer-alert {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff4444;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(255, 68, 68, 0.3);
+      z-index: 1000;
+      display: none;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .timer-alert.show {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    .renewal-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .renewal-modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      animation: modalIn 0.3s ease-out;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #f7fafc;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #718096;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: #2d3748;
+    }
+
+    .package-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .package-item {
+      padding: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .package-item:hover {
+      border-color: #667eea;
+      background: #f7fafc;
+      transform: translateY(-2px);
+    }
+
+    .package-item.selected {
+      border-color: #667eea;
+      background: #f0f4ff;
+    }
+
+    .package-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .package-duration {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 4px;
+    }
+
+    .package-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .modal-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-btn-cancel {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+
+    .modal-btn-cancel:hover {
+      background: #cbd5e0;
+    }
+
+    .modal-btn-confirm {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .modal-btn-confirm:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .share-panel {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .share-panel.hidden {
+      display: none;
+    }
+
+    .share-content {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .link-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .link-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 12px;
+      background: white;
+      color: #4a5568;
+    }
+
+    .copy-button {
+      padding: 8px 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .copy-button:hover {
+      background: #764ba2;
+      transform: translateY(-1px);
+    }
+
+    #qrcode {
+      display: inline-block;
+      padding: 8px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .message-area {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message {
+      max-width: 70%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      animation: messageSlide 0.3s ease-out;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    @keyframes messageSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.own {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 1px 2px rgba(102, 126, 234, 0.15);
+    }
+
+    .message.other {
+      background: #f0f0f0;
+      color: #1a202c;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .message-content {
+      font-size: 14px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .message-content img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+
+    .message-time {
+      font-size: 10px;
+      margin-top: 4px;
+      opacity: 0.7;
+      text-align: right;
+    }
+
+    .system-message {
+      text-align: center;
+      padding: 6px 12px;
+      background: rgba(102, 126, 234, 0.08);
+      color: #667eea;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      align-self: center;
+      max-width: 80%;
+      margin: 6px auto;
+    }
+
+    .input-area {
+      padding: 12px 16px;
+      background: white;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .input-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .input-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tool-button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #f7fafc;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .tool-button:hover {
+      background: #e2e8f0;
+    }
+
+    .tool-button svg {
+      width: 20px;
+      height: 20px;
+      fill: #4a5568;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    #message-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 44px;
+      max-height: 100px;
+      transition: all 0.2s ease;
+      background: #f7fafc;
+    }
+
+    .image-preview {
+      display: none;
+      padding: 12px;
+      background: #f0f4ff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-top: 8px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .image-preview.show {
+      display: flex;
+    }
+
+    .preview-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid #667eea;
+    }
+
+    .preview-info {
+      flex: 1;
+    }
+
+    .preview-filename {
+      font-size: 14px;
+      font-weight: 500;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .preview-size {
+      font-size: 12px;
+      color: #718096;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .preview-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preview-btn.cancel {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+
+    .preview-btn.confirm {
+      background: #667eea;
+      color: white;
+    }
+
+    .preview-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    #message-input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+    }
+
+    .send-button {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+      flex-shrink: 0;
+    }
+
+    .send-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 3px 12px rgba(102, 126, 234, 0.35);
+    }
+
+    .send-button:active {
+      transform: scale(0.95);
+    }
+
+    .send-button:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .send-button svg {
+      width: 18px;
+      height: 18px;
+      fill: white;
+      transform: rotate(-45deg);
+    }
+
+    .status-bar {
+      padding: 6px 16px;
+      background: #f0fff4;
+      border-top: 1px solid #c6f6d5;
+      font-size: 11px;
+      color: #2f855a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-bar.warning {
+      background: #fffaf0;
+      border-top-color: #fed7aa;
+      color: #c05621;
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      background: #48bb78;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .status-bar.warning .status-dot {
+      background: #ed8936;
+    }
+
+    @media (max-width: 768px) {
+      .chat-container {
+        border-radius: 0;
+      }
+
+      .header h1 {
+        font-size: 13px;
+      }
+
+      .message {
+        max-width: 80%;
+      }
+
+      .share-content {
+        flex-direction: column;
+      }
+
+      .link-item {
+        min-width: 100%;
+      }
+
+      .input-area {
+        padding: 10px 12px;
+      }
+
+      #message-input {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        padding: 10px 12px;
+      }
+
+      .header-icon {
+        width: 32px;
+        height: 32px;
+      }
+
+      .header-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      .share-panel {
+        padding: 10px 12px;
+      }
+
+      .message-area {
+        padding: 12px 10px;
+      }
+
+      .message {
+        max-width: 85%;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .send-button {
+        width: 40px;
+        height: 40px;
+      }
+
+      .link-input {
+        font-size: 11px;
+      }
+
+      .copy-button {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+    }
+  </style>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+        </div>
+        <div class="header-info">
+          <h1>临时加密聊天</h1>
+          <div class="order-info">
+            <span class="order-id">订单: <span id="order-id">--</span></span>
+            <span class="timer-info">
+              <span class="timer" id="timer">00:00</span>
+              <div class="encryption-badge">
+                <span class="dot"></span>
+                <span>端到端加密</span>
+              </div>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" onclick="showRenewal()" title="续费">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+          </svg>
+        </button>
+        <button class="header-btn" onclick="goBack()" title="返回">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="share-panel" id="share-panel">
+      <div class="share-content">
+        <div class="link-item">
+          <input type="text" class="link-input" id="chat-link" readonly>
+          <button class="copy-button" onclick="copyLink()">复制</button>
+        </div>
+        <div id="qrcode"></div>
+      </div>
+    </div>
+
+    <div class="message-area" id="message-area"></div>
+
+    <div class="input-area">
+      <div class="input-container">
+        <div class="input-toolbar">
+          <button class="tool-button" onclick="selectImage()" title="发送图片">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </svg>
+          </button>
+          <input type="file" id="image-input" accept="image/*" style="display: none;">
+        </div>
+        
+        <div class="image-preview" id="image-preview">
+          <div class="preview-content">
+            <img class="preview-image" id="preview-image">
+            <div class="preview-info">
+              <div class="preview-filename" id="preview-filename"></div>
+              <div class="preview-size" id="preview-size"></div>
+            </div>
+          </div>
+          <div class="preview-actions">
+            <button class="preview-btn cancel" onclick="cancelImage()">取消</button>
+            <button class="preview-btn confirm" onclick="sendImage()">发送</button>
+          </div>
+        </div>
+
+        <div class="input-wrapper">
+          <textarea id="message-input" placeholder="输入消息..." rows="1"></textarea>
+          <button class="send-button" id="send-button" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar" id="status-bar">
+      <span class="status-dot"></span>
+      <span id="status-text">连接中...</span>
+    </div>
+  </div>
+
+  <div class="renewal-modal" id="renewal-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">续费聊天链接</h3>
+        <button class="modal-close" onclick="closeRenewal()">&times;</button>
+      </div>
+      <div class="package-list" id="package-list"></div>
+      <div class="modal-footer">
+        <button class="modal-btn modal-btn-cancel" onclick="closeRenewal()">取消</button>
+        <button class="modal-btn modal-btn-confirm" id="confirm-renewal" onclick="confirmRenewal()" disabled>确认续费</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="timer-alert" id="timer-alert">
+    链接即将过期，请及时续费！
+  </div>
+
+  <script>
+    let currentUser = null;
+    let currentLink = null;
+    let socket = null;
+    let selectedPackage = null;
+    let selectedImageFile = null;
+    let timerInterval = null;
+    let linkExpiryTime = null;
+    let isLinkActive = true;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const linkId = urlParams.get('link');
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    async function init() {
+      const userStr = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
+
+      if (!userStr || !token) {
+        window.location.href = '/';
+        return;
+      }
+
+      currentUser = JSON.parse(userStr);
+
+      if (!linkId) {
+        alert('无效的聊天链接');
+        window.location.href = '/user';
+        return;
+      }
+
+      await checkLinkStatus();
+      setupEventListeners();
+      connectSocket();
+      loadPackages();
+    }
+
+    async function checkLinkStatus() {
+      try {
+        const response = await fetch(`/api/links/${linkId}`);
+        const result = await response.json();
+
+        if (!result.success) {
+          alert('链接已过期或不存在');
+          window.location.href = '/user';
+          return;
+        }
+
+        currentLink = result.link;
+        document.getElementById('order-id').textContent = linkId.substring(0, 12);
+
+        const createdAt = new Date(currentLink.createdAt).getTime();
+        linkExpiryTime = createdAt + currentLink.duration * 60 * 1000;
+        updateTimer();
+        timerInterval = setInterval(updateTimer, 1000);
+
+        const chatUrl = `${window.location.origin}/chat.html?link=${linkId}`;
+        document.getElementById('chat-link').value = chatUrl;
+        
+        if (typeof QRCode !== 'undefined') {
+          QRCode.toCanvas(document.getElementById('qrcode'), chatUrl, { width: 100 });
+        }
+      } catch (error) {
+        console.error('检查链接状态失败:', error);
+        alert('检查链接状态失败');
+        window.location.href = '/user';
+      }
+    }
+
+    function updateTimer() {
+      const now = new Date().getTime();
+      const remaining = Math.max(0, linkExpiryTime - now);
+
+      if (remaining <= 0) {
+        isLinkActive = false;
+        clearInterval(timerInterval);
+        document.getElementById('timer').textContent = '已过期';
+        document.getElementById('timer').classList.add('critical');
+        document.getElementById('send-button').disabled = true;
+        document.getElementById('message-input').disabled = true;
+        addSystemMessage('聊天链接已过期，请续费后继续使用');
+        return;
+      }
+
+      const minutes = Math.floor(remaining / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+      const timerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      document.getElementById('timer').textContent = timerText;
+
+      const timerEl = document.getElementById('timer');
+      timerEl.classList.remove('warning', 'critical');
+
+      if (remaining <= 60000) {
+        timerEl.classList.add('critical');
+        document.getElementById('timer-alert').classList.add('show');
+      } else if (remaining <= 300000) {
+        timerEl.classList.add('warning');
+      }
+    }
+
+    function setupEventListeners() {
+      const messageInput = document.getElementById('message-input');
+      const sendButton = document.getElementById('send-button');
+
+      messageInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        updateSendButton();
+      });
+
+      messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      document.getElementById('image-input').addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+          handleImageSelect(e.target.files[0]);
+        }
+      });
+
+      updateSendButton();
+    }
+
+    function updateSendButton() {
+      const messageInput = document.getElementById('message-input');
+      const sendButton = document.getElementById('send-button');
+      sendButton.disabled = !isLinkActive || (!messageInput.value.trim() && !selectedImageFile);
+    }
+
+    function connectSocket() {
+      const token = localStorage.getItem('token');
+      socket = io({
+        auth: { token }
+      });
+
+      socket.on('connect', () => {
+        updateStatus('已连接', false);
+        socket.emit('join-room', linkId);
+        addSystemMessage('您已加入聊天室');
+      });
+
+      socket.on('disconnect', () => {
+        updateStatus('连接已断开', true);
+      });
+
+      socket.on('user-joined', (data) => {
+        addSystemMessage(`${data.username || '用户'} 已加入`);
+      });
+
+      socket.on('receive-message', (data) => {
+        addMessage(data, false);
+      });
+
+      socket.on('connect_error', () => {
+        updateStatus('连接失败', true);
+      });
+    }
+
+    function updateStatus(text, warning) {
+      document.getElementById('status-text').textContent = text;
+      const statusBar = document.getElementById('status-bar');
+      if (warning) {
+        statusBar.classList.add('warning');
+      } else {
+        statusBar.classList.remove('warning');
+      }
+    }
+
+    function sendMessage() {
+      if (!isLinkActive) {
+        alert('链接已过期，请续费');
+        return;
+      }
+
+      const messageInput = document.getElementById('message-input');
+      const content = messageInput.value.trim();
+
+      if (!content) return;
+
+      const messageData = {
+        roomId: linkId,
+        content: content,
+        timestamp: new Date().toISOString(),
+        sender: currentUser.username
+      };
+
+      socket.emit('send-message', messageData);
+      addMessage(messageData, true);
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+      updateSendButton();
+    }
+
+    function selectImage() {
+      document.getElementById('image-input').click();
+    }
+
+    function handleImageSelect(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('请选择图片文件');
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert('图片大小不能超过5MB');
+        return;
+      }
+
+      selectedImageFile = file;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('preview-image').src = e.target.result;
+        document.getElementById('preview-filename').textContent = file.name;
+        document.getElementById('preview-size').textContent = formatFileSize(file.size);
+        document.getElementById('image-preview').classList.add('show');
+        updateSendButton();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cancelImage() {
+      selectedImageFile = null;
+      document.getElementById('image-preview').classList.remove('show');
+      document.getElementById('image-input').value = '';
+      updateSendButton();
+    }
+
+    function sendImage() {
+      if (!isLinkActive) {
+        alert('链接已过期，请续费');
+        return;
+      }
+
+      if (!selectedImageFile) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const messageData = {
+          roomId: linkId,
+          content: `<img src="${e.target.result}" alt="图片">`,
+          timestamp: new Date().toISOString(),
+          sender: currentUser.username,
+          isImage: true
+        };
+
+        socket.emit('send-message', messageData);
+        addMessage(messageData, true);
+        cancelImage();
+      };
+      reader.readAsDataURL(selectedImageFile);
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function addMessage(data, isOwn) {
+      const messageArea = document.getElementById('message-area');
+      const messageEl = document.createElement('div');
+      messageEl.className = `message ${isOwn ? 'own' : 'other'}`;
+
+      const time = new Date(data.timestamp).toLocaleTimeString('zh-CN', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+
+      messageEl.innerHTML = `
+        <div class="message-content">${data.content}</div>
+        <div class="message-time">${time}</div>
+      `;
+
+      messageArea.appendChild(messageEl);
+      messageArea.scrollTop = messageArea.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+      const messageArea = document.getElementById('message-area');
+      const messageEl = document.createElement('div');
+      messageEl.className = 'system-message';
+      messageEl.textContent = text;
+      messageArea.appendChild(messageEl);
+      messageArea.scrollTop = messageArea.scrollHeight;
+    }
+
+    function copyLink() {
+      const linkInput = document.getElementById('chat-link');
+      linkInput.select();
+      document.execCommand('copy');
+      alert('链接已复制到剪贴板');
+    }
+
+    async function loadPackages() {
+      try {
+        const response = await fetch('/api/packages');
+        const result = await response.json();
+
+        if (result.success) {
+          const packageList = document.getElementById('package-list');
+          packageList.innerHTML = result.packages.map(pkg => `
+            <div class="package-item" onclick="selectPackage('${pkg.id}', ${pkg.duration}, ${pkg.price})">
+              <div class="package-name">${pkg.name}</div>
+              <div class="package-duration">${formatDuration(pkg.duration)}</div>
+              <div class="package-price">¥${pkg.price.toFixed(2)}</div>
+            </div>
+          `).join('');
+        }
+      } catch (error) {
+        console.error('加载套餐失败:', error);
+      }
+    }
+
+    function formatDuration(minutes) {
+      if (minutes < 60) {
+        return `${minutes}分钟`;
+      } else if (minutes < 1440) {
+        return `${Math.floor(minutes / 60)}小时`;
+      } else {
+        return `${Math.floor(minutes / 1440)}天`;
+      }
+    }
+
+    function selectPackage(packageId, duration, price) {
+      selectedPackage = { packageId, duration, price };
+      
+      document.querySelectorAll('.package-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      event.target.closest('.package-item').classList.add('selected');
+      
+      document.getElementById('confirm-renewal').disabled = false;
+    }
+
+    function showRenewal() {
+      document.getElementById('renewal-modal').classList.add('show');
+    }
+
+    function closeRenewal() {
+      document.getElementById('renewal-modal').classList.remove('show');
+      selectedPackage = null;
+      document.querySelectorAll('.package-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      document.getElementById('confirm-renewal').disabled = true;
+    }
+
+    async function confirmRenewal() {
+      if (!selectedPackage) return;
+
+      closeRenewal();
+      window.location.href = `/payment?packageId=${selectedPackage.packageId}&duration=${selectedPackage.duration}&amount=${selectedPackage.price}&renewLink=${linkId}`;
+    }
+
+    function goBack() {
+      window.location.href = '/user';
+    }
+  </script>
+</body>
+</html>

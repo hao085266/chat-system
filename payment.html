@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>支付页面 - 临时聊天系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .payment-card {
+      background: rgba(255,255,255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .payment-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 24px 32px;
+      text-align: center;
+      position: relative;
+    }
+
+    .payment-header h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .payment-header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .payment-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-top: 20px solid rgba(255,255,255, 0.95);
+    }
+
+    .payment-body {
+      padding: 32px;
+    }
+
+    .order-info {
+      margin-bottom: 32px;
+    }
+
+    .order-info h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .order-info h3::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+    }
+
+    .order-details {
+      background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom:1px solid #e2e8f0;
+    }
+
+    .detail-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .detail-label {
+      color: #718096;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      color: #2d3748;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .detail-value.highlight {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 18px;
+    }
+
+    .qrcode-section {
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .qrcode-section h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .qrcode-section h3::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+    }
+
+    .qrcode-container {
+      display: inline-block;
+      padding: 24px;
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    .qrcode-container::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border: 2px solid transparent;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      z-index: -1;
+    }
+
+    #qrcode {
+      display: block;
+    }
+
+    .payment-info {
+      margin-top: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
+      border-radius: 12px;
+      border:1px solid #c6f6d5;
+    }
+
+    .payment-info p {
+      color: #2f855a;
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .payment-info p::before {
+      content: '✓';
+      font-weight: 700;
+      color: #48bb78;
+    }
+
+    .payment-info p:last-child {
+      margin-bottom: 0;
+    }
+
+    .action-section {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+      transform: translateY(-1px);
+    }
+
+    .status-section {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
+      border:1px solid #c6f6d5;
+      text-align: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    .status-message {
+      font-size: 14px;
+      color: #2f855a;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-message::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: #48bb78;
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .status-message.error {
+      color: #c53030;
+    }
+
+    .status-message.error::before {
+      background: #f56565;
+    }
+
+    .status-section.error {
+      background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+      border-color: #feb2b2;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 24px 32px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+    }
+
+    .footer p {
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .payment-card {
+        border-radius: 0;
+      }
+
+      .payment-body {
+        padding: 24px 20px;
+      }
+
+      .action-section {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="payment-card">
+      <div class="payment-header">
+        <h2>安全支付</h2>
+        <p>临时加密聊天系统</p>
+      </div>
+
+      <div class="payment-body">
+        <div class="order-info">
+          <h3>订单信息</h3>
+          <div class="order-details">
+            <div class="detail-item">
+              <span class="detail-label">订单编号</span>
+              <span class="detail-value" id="order-id">正在生成...</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">用户名</span>
+              <span class="detail-value" id="current-username">加载中...</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">商品类型</span>
+              <span class="detail-value" id="link-type">临时聊天</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">有效期</span>
+              <span class="detail-value" id="link-duration">30分钟</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">应付金额</span>
+              <span class="detail-value highlight" id="order-amount">¥5.00</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">创建时间</span>
+              <span class="detail-value" id="order-created">2024-01-01 12:00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="qrcode-section">
+          <h3>扫码支付</h3>
+          <div class="qrcode-container">
+            <div id="qrcode"></div>
+          </div>
+          <div class="payment-info">
+            <p><strong>支付方式：</strong>微信支付 / 支付宝</p>
+            <p><strong>支付金额：</strong><span id="payment-amount">¥5.00</span></p>
+            <p><strong>支付时限：</strong>30分钟内完成支付</p>
+          </div>
+        </div>
+
+        <div class="action-section">
+          <button class="btn btn-primary" onclick="confirmPayment()">确认支付</button>
+          <button class="btn btn-secondary" onclick="window.location.href='user'">返回用户中心</button>
+        </div>
+
+        <div class="status-section" id="status-section">
+          <div class="status-message" id="payment-status">
+            请使用微信或支付宝扫描二维码完成支付
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>© 2024 临时加密聊天系统 | 安全、私密、便捷</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let orderId;
+    let orderInfo;
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    async function init() {
+      try {
+        const token = localStorage.getItem('token');
+        const userStr = localStorage.getItem('user');
+        
+        if (!token || !userStr) {
+          alert('请先登录');
+          window.location.href = '/';
+          return;
+        }
+        
+        const user = JSON.parse(userStr);
+        console.log('当前登录用户:', user.username);
+        document.getElementById('current-username').textContent = user.username;
+        
+        const params = new URLSearchParams(window.location.search);
+        const packageId = params.get('packageId');
+        const renewLink = params.get('renewLink');
+        
+        let packageData = null;
+        let isRenewal = false;
+        
+        if (renewLink) {
+          isRenewal = true;
+        }
+        
+        orderId = generateOrderId();
+        
+        if (packageId !== null) {
+          try {
+            const response = await fetch(`/api/packages`);
+            const result = await response.json();
+            
+            if (result.success) {
+              packageData = result.packages.find(pkg => pkg.id === packageId);
+            }
+          } catch (e) {
+            console.warn('获取套餐信息失败，使用默认套餐', e);
+          }
+        }
+        
+        if (!packageData) {
+          packageData = {
+            id: 'pkg_30min',
+            name: '30分钟标准',
+            duration: 30,
+            price: 5,
+            description: '适合一般聊天需求'
+          };
+        }
+        
+        document.getElementById('order-id').textContent = orderId;
+        document.getElementById('order-created').textContent = new Date().toLocaleString();
+        document.getElementById('order-amount').textContent = `¥${packageData.price.toFixed(2)}`;
+        document.getElementById('payment-amount').textContent = `¥${packageData.price.toFixed(2)}`;
+        document.getElementById('link-duration').textContent = `${packageData.duration}分钟`;
+        document.getElementById('link-type').textContent = isRenewal ? `续费 - ${packageData.name}` : packageData.name;
+
+        if (typeof QRCode !== 'undefined') {
+          generatePaymentQRCode(packageData.price, orderId);
+        } else {
+          console.warn('QRCode库未加载，跳过二维码生成');
+          const qrcodeElement = document.getElementById('qrcode');
+          qrcodeElement.innerHTML = '<div style="padding: 40px; text-align: center; color: #718096;">二维码加载中...</div>';
+        }
+        
+        createOrder(packageData.id, packageData.duration, packageData.price, renewLink);
+      } catch (error) {
+        console.error('初始化支付页面失败:', error);
+        alert('加载支付页面失败，请重试');
+      }
+    }
+
+    function generateOrderId() {
+      return 'ORD' + Date.now() + Math.floor(Math.random() * 1000);
+    }
+
+    function generatePaymentQRCode(amount, orderId) {
+      const paymentLink = `https://payment.example.com/pay?orderId=${orderId}&amount=${amount}&type=wechat`;
+      const qrcodeElement = document.getElementById('qrcode');
+      
+      try {
+        const canvas = document.createElement('canvas');
+        qrcodeElement.innerHTML = '';
+        qrcodeElement.appendChild(canvas);
+        
+        QRCode.toCanvas(canvas, paymentLink, {
+          width: 200,
+          margin: 1,
+          color: {
+            dark: '#2d3748',
+            light: '#ffffff'
+          }
+        }, function(error) {
+          if (error) {
+            console.error('生成二维码失败:', error);
+            qrcodeElement.innerHTML = `
+              <div style="padding: 40px; text-align: center; color: #718096;">
+                <div style="font-size: 14px; margin-bottom: 8px;">二维码生成失败</div>
+                <div style="font-size: 12px;">订单号: ${orderId}</div>
+                <div style="font-size: 12px; margin-top: 8px;">请直接点击"确认支付"按钮</div>
+              </div>
+            `;
+          }
+        });
+      } catch (error) {
+        console.error('二维码生成异常:', error);
+        qrcodeElement.innerHTML = `
+          <div style="padding: 40px; text-align: center; color: #718096;">
+            <div style="font-size: 14px; margin-bottom: 8px;">请点击"确认支付"按钮</div>
+            <div style="font-size: 12px;">订单号: ${orderId}</div>
+            <div style="font-size: 12px; margin-top: 8px; word-break: break-all; background: #f7fafc; padding: 8px; border-radius: 4px;">
+              支付链接: ${paymentLink}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function createOrder(packageId, duration, amount, renewLink) {
+      (async () => {
+        try {
+          const token = localStorage.getItem('token');
+          
+          if (!token) {
+            console.error('未找到认证令牌');
+            return;
+          }
+
+          const response = await fetch('/api/orders', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              packageId,
+              amount: parseFloat(amount),
+              renewLink
+            })
+          });
+
+          const result = await response.json();
+          
+          if (result.success) {
+            orderInfo = result.order;
+            // 更新显示的订单ID为服务器返回的真实订单ID
+            const orderIdElement = document.getElementById('order-id');
+            if (orderIdElement) {
+              orderIdElement.textContent = orderInfo.id;
+            }
+            console.log('订单创建成功:', orderInfo);
+          } else {
+            console.error('创建订单失败:', result.message);
+          }
+        } catch (error) {
+          console.error('创建订单出错:', error);
+        }
+      })();
+    }
+
+    function confirmPayment() {
+      const statusElement = document.getElementById('payment-status');
+      const statusSection = document.getElementById('status-section');
+      
+      statusElement.textContent = '支付确认中，请等待管理员确认收款...';
+      statusElement.classList.remove('error');
+      statusSection.classList.remove('error');
+      
+      setTimeout(() => {
+        statusElement.textContent = '支付已提交，请等待管理员确认收款后查看您的聊天链接';
+        statusElement.classList.remove('error');
+        statusSection.classList.remove('error');
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代理人注册 - 临时聊天</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #45a049;
+        }
+        .form-toggle {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .form-toggle button {
+            background: none;
+            border: none;
+            color: #4CAF50;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+        .form-toggle button:hover {
+            color: #45a049;
+        }
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .success-message {
+            color: green;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .links a {
+            color: #2196F3;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+        }
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>代理人注册</h1>
+        
+        <!-- 注册表单 -->
+        <div id="register-form">
+            <h2 style="text-align: center; margin-bottom: 20px;">申请成为代理人</h2>
+            <div class="form-group">
+                <label for="register-username">用户名</label>
+                <input type="text" id="register-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="register-password">密码</label>
+                <input type="password" id="register-password" placeholder="请输入密码">
+            </div>
+            <div class="form-group">
+                <label for="register-confirm-password">确认密码</label>
+                <input type="password" id="register-confirm-password" placeholder="请再次输入密码">
+            </div>
+            <div class="form-group">
+                <label for="register-contact">联系方式</label>
+                <input type="text" id="register-contact" placeholder="请输入手机号或邮箱">
+            </div>
+            <button class="btn" onclick="register()">注册</button>
+            <div class="form-toggle">
+                <p>已有账号？ <button onclick="window.location.href='/agent'">立即登录</button></p>
+            </div>
+            <div class="error-message" id="register-error"></div>
+            <div class="success-message" id="register-success"></div>
+        </div>
+        
+        <div class="links">
+            <a href="/" target="_blank">返回首页</a>
+            <a href="/chat-admin-panel-2026" target="_blank">管理员登录</a>
+        </div>
+    </div>
+
+    <script>
+        // 注册功能
+        function register() {
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const contact = document.getElementById('register-contact').value;
+            const errorDiv = document.getElementById('register-error');
+            const successDiv = document.getElementById('register-success');
+            
+            // 简单验证
+            if (!username || !password || !contact) {
+                errorDiv.textContent = '用户名、密码和联系方式不能为空';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorDiv.textContent = '两次输入的密码不一致';
+                return;
+            }
+            
+            if (password.length < 6) {
+                errorDiv.textContent = '密码长度不能少于6位';
+                return;
+            }
+            
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+            
+            // 发送注册请求
+            fetch('/api/agent/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password, contact })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    successDiv.textContent = data.message;
+                    // 清空表单
+                    document.getElementById('register-username').value = '';
+                    document.getElementById('register-password').value = '';
+                    document.getElementById('register-confirm-password').value = '';
+                    document.getElementById('register-contact').value = '';
+                    // 3秒后跳转到登录页面
+                    setTimeout(() => {
+                        window.location.href = '/agent';
+                    }, 3000);
+                } else {
+                    errorDiv.textContent = data.message || '注册失败';
+                }
+            })
+            .catch(error => {
+                console.error('注册请求失败:', error);
+                errorDiv.textContent = '注册请求失败，请稍后重试';
+            });
+        }
+    </script>
+</body>
+</html>

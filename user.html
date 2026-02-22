@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户中心 - 临时聊天系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeInDown 0.6s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .header-icon svg {
+      width: 28px;
+      height: 28px;
+      fill: white;
+    }
+
+    .header-info h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .header-info p {
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: #fed7d7;
+      color: #c53030;
+    }
+
+    .btn-danger:hover {
+      background: #feb2b2;
+      transform: translateY(-1px);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 14px 20px;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: #718096;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-tab:hover:not(.active) {
+      background: #f7fafc;
+      color: #4a5568;
+    }
+
+    .tab-content {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      animation: fadeInUp 0.6s ease-out;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #2d3748;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #667eea;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section h2::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-color: #667eea;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #718096;
+      font-weight: 600;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: #667eea;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+    }
+
+    .card-body {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #4a5568;
+    }
+
+    .pricing-plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .plan-card {
+      background: white;
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .plan-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+      border-color: #667eea;
+    }
+
+    .plan-card.featured {
+      border-color: #667eea;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+    }
+
+    .plan-card.featured::after {
+      content: '推荐';
+      position: absolute;
+      top: 16px;
+      right: -32px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 6px 40px;
+      font-size: 12px;
+      font-weight: 700;
+      transform: rotate(45deg);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .plan-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #2d3748;
+    }
+
+    .plan-price {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .plan-period {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 24px;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin: 24px 0;
+      padding: 0;
+    }
+
+    .plan-features li {
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      color: #4a5568;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      color: #48bb78;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .plan-features li:last-child {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: #718096;
+    }
+
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      fill: #cbd5e0;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .header-left {
+        flex-direction: column;
+      }
+
+      .nav-tabs {
+        flex-direction: column;
+        padding: 6px;
+      }
+
+      .nav-tab {
+        width: 100%;
+        padding: 12px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-plans {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </div>
+        <div class="header-info">
+          <h1>用户中心</h1>
+          <p>欢迎，<span id="username">用户</span></p>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-danger" onclick="logout()">退出登录</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('dashboard')">控制台</button>
+      <button class="nav-tab" onclick="switchTab('links')">我的链接</button>
+      <button class="nav-tab" onclick="switchTab('orders')">订单管理</button>
+      <button class="nav-tab" onclick="switchTab('purchase')">购买链接</button>
+    </div>
+
+    <div class="tab-content active" id="dashboard-tab">
+      <div class="section">
+        <h2>账户概览</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="account-username">--</div>
+            <div class="stat-label">用户名</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="account-created">--</div>
+            <div class="stat-label">注册时间</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="account-level">普通</div>
+            <div class="stat-label">会员等级</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="account-balance">0</div>
+            <div class="stat-label">可用链接</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>快捷操作</h2>
+        <div class="card">
+          <div class="card-header">常用功能</div>
+          <div class="card-body">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="switchTab('purchase')">购买聊天链接</button>
+              <button class="btn btn-secondary" onclick="switchTab('links')">查看我的链接</button>
+              <button class="btn btn-secondary" onclick="switchTab('orders')">查看订单</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>最近活动</h2>
+        <div class="card">
+          <div class="card-header">活动记录</div>
+          <div class="card-body" id="recent-activity">
+            <p>暂无活动记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="links-tab">
+      <div class="section">
+        <h2>我的聊天链接</h2>
+        <div id="links-list">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            <p>暂无链接，请先购买</p>
+            <button class="btn btn-primary" onclick="switchTab('purchase')">立即购买</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="orders-tab">
+      <div class="section">
+        <h2>我的订单</h2>
+        <div id="orders-list">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            <p>暂无订单记录</p>
+            <button class="btn btn-primary" onclick="switchTab('purchase')">立即购买</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="purchase-tab">
+      <div class="section">
+        <h2>购买聊天链接</h2>
+        <p style="color: #718096; margin-bottom: 20px;">选择适合您的套餐，享受安全、私密的聊天体验</p>
+        
+        <div class="pricing-plans" id="pricing-plans">
+          <div style="text-align: center; padding: 40px; color: #718096;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM13 7H11V13L16.2 16.2L17 14.9L13 12.2V7Z" fill="currentColor"/>
+            </svg>
+            <p style="margin-top: 16px;">加载套餐中...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser;
+    let currentTab = 'dashboard';
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init() {
+      const userStr = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
+
+      if (!userStr || !token) {
+        window.location.href = '/';
+        return;
+      }
+
+      currentUser = JSON.parse(userStr);
+      updateUserInfo();
+      loadDashboard();
+    }
+
+    function updateUserInfo() {
+      document.getElementById('username').textContent = currentUser.username;
+      document.getElementById('account-username').textContent = currentUser.username;
+      document.getElementById('account-created').textContent = new Date().toLocaleDateString();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(pane => {
+        pane.classList.remove('active');
+      });
+
+      document.getElementById(tab + '-tab').classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      currentTab = tab;
+
+      if (tab === 'dashboard') {
+        loadDashboard();
+      } else if (tab === 'links') {
+        loadLinks();
+      } else if (tab === 'orders') {
+        loadOrders();
+      } else if (tab === 'purchase') {
+        loadPackages();
+      }
+    }
+
+    async function loadPackages() {
+      try {
+        const response = await fetch('/api/packages');
+        const result = await response.json();
+        
+        if (result.success) {
+          const pricingPlans = document.getElementById('pricing-plans');
+          
+          if (result.packages.length === 0) {
+            pricingPlans.innerHTML = `
+              <div style="text-align: center; padding: 40px; color: #718096;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" fill="currentColor"/>
+                </svg>
+                <p style="margin-top: 16px;">暂无可用套餐</p>
+              </div>
+            `;
+          } else {
+            pricingPlans.innerHTML = result.packages.map((pkg, index) => {
+              const isFeatured = index === 1; // 第二个套餐作为推荐
+              const features = [];
+              
+              // 根据套餐时长生成特性列表
+              if (pkg.duration <= 60) {
+                features.push(`${pkg.duration}分钟聊天时间`);
+                features.push('单次使用');
+              } else if (pkg.duration <= 1440) {
+                features.push('24小时聊天时间');
+                features.push('多次使用');
+              } else {
+                features.push('30天聊天时间');
+                features.push('无限次使用');
+              }
+              
+              features.push('端到端加密');
+              features.push('自动销毁记录');
+              
+              if (pkg.duration > 60) {
+                features.push('优先客服');
+              }
+              
+              if (pkg.duration > 1440) {
+                features.push('专属链接');
+              }
+              
+              return `
+                <div class="plan-card ${isFeatured ? 'featured' : ''}">
+                  <h3 class="plan-title">${pkg.name}</h3>
+                  <div class="plan-price">¥${pkg.price.toFixed(2)}</div>
+                  <div class="plan-period">${formatDuration(pkg.duration)}</div>
+                  <ul class="plan-features">
+                    ${features.map(feature => `<li>${feature}</li>`).join('')}
+                  </ul>
+                  <button class="btn btn-primary" onclick="purchaseLink('${pkg.id}', ${pkg.duration}, ${pkg.price})">立即购买</button>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      } catch (error) {
+        console.error('加载套餐失败:', error);
+        const pricingPlans = document.getElementById('pricing-plans');
+        pricingPlans.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: #718096;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM11 7h2v2h-2V7zm0 4h2v6h-2v-6z" fill="currentColor"/>
+            </svg>
+            <p style="margin-top: 16px;">加载失败，请刷新页面重试</p>
+          </div>
+        `;
+      }
+    }
+
+    function formatDuration(minutes) {
+      if (minutes < 60) {
+        return `${minutes}分钟`;
+      } else if (minutes < 1440) {
+        return `${Math.floor(minutes / 60)}小时`;
+      } else {
+        return `${Math.floor(minutes / 1440)}天`;
+      }
+    }
+
+    function loadDashboard() {
+      const recentActivity = document.getElementById('recent-activity');
+      recentActivity.innerHTML = `
+        <p>• 上次登录：${new Date().toLocaleString()}</p>
+        <p>• 账户状态：正常</p>
+        <p>• 剩余链接：0</p>
+      `;
+    }
+
+    async function loadLinks() {
+      try {
+        const response = await fetch('/api/links', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const result = await response.json();
+        
+        const linksList = document.getElementById('links-list');
+        
+        if (result.success) {
+          if (result.links.length === 0) {
+            linksList.innerHTML = `
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <p>暂无链接，请先购买</p>
+                <button class="btn btn-primary" onclick="switchTab('purchase')">立即购买</button>
+              </div>
+            `;
+          } else {
+            const linksHTML = await Promise.all(result.links.map(async link => {
+              let status = link.status;
+              let statusClass = link.status === 'active' ? 'success' : 'info';
+              let statusText = link.status === 'active' ? '活跃' : link.status;
+              
+              // 检查链接状态
+              if (link.status === 'active') {
+                try {
+                  const statusResponse = await fetch(`/api/links/${link.id}/status`, {
+                    headers: {
+                      'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                  });
+                  const statusResult = await statusResponse.json();
+                  
+                  if (statusResult.success) {
+                    if (statusResult.status === 'expired') {
+                      status = 'expired';
+                      statusClass = 'error';
+                      statusText = '已过期';
+                    }
+                  }
+                } catch (error) {
+                  console.error('检查链接状态失败:', error);
+                }
+              }
+              
+              return `
+                <div class="link-card">
+                  <div class="link-header">
+                    <h3>聊天链接</h3>
+                    <span class="status-badge ${statusClass}">
+                      ${statusText}
+                      ${status === 'expired' ? '<br><small style="font-size: 10px; opacity: 0.8;">已自动销毁</small>' : ''}
+                    </span>
+                  </div>
+                  <div class="link-info">
+                    <p><strong>链接ID：</strong>${link.id.substring(0, 12)}...</p>
+                    <p><strong>有效期：</strong>${link.duration}分钟</p>
+                    <p><strong>创建时间：</strong>${new Date(link.createdAt).toLocaleString()}</p>
+                  </div>
+                  <div class="link-actions">
+                    ${status === 'active' ? 
+                      `<button class="btn btn-primary" onclick="copyLink('${link.id}')">复制链接</button>` : 
+                      '<button class="btn btn-secondary" disabled>已过期</button>'}
+                  </div>
+                </div>
+              `;
+            }));
+            
+            linksList.innerHTML = linksHTML.join('');
+          }
+        }
+      } catch (error) {
+        console.error('加载链接失败:', error);
+        const linksList = document.getElementById('links-list');
+        linksList.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            <p>加载链接失败</p>
+            <button class="btn btn-primary" onclick="loadLinks()">重新加载</button>
+          </div>
+        `;
+      }
+    }
+
+    function copyLink(linkId) {
+      const linkUrl = `${window.location.origin}/chat.html?link=${linkId}`;
+      navigator.clipboard.writeText(linkUrl).then(() => {
+        alert('链接已复制到剪贴板');
+      }).catch(err => {
+        console.error('复制失败:', err);
+        alert('复制失败，请手动复制');
+      });
+    }
+
+    function loadOrders() {
+      const ordersList = document.getElementById('orders-list');
+      ordersList.innerHTML = `
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+          </svg>
+          <p>暂无订单记录</p>
+          <button class="btn btn-primary" onclick="switchTab('purchase')">立即购买</button>
+        </div>
+      `;
+    }
+
+    function purchaseLink(packageId, duration, amount) {
+      window.location.href = `/payment?packageId=${packageId}&duration=${duration}&amount=${amount}`;
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('username');
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

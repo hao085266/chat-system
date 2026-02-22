@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>代理人管理中心 - 临时聊天系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background-color: #2196F3;
+      color: white;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 20px;
+    }
+
+    .user-info {
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-primary {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #45a049;
+    }
+
+    .btn-secondary {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d32f2f;
+    }
+
+    .container {
+      flex: 1;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background-color: white;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: bold;
+      color: #666;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background-color: #2196F3;
+      color: white;
+    }
+
+    .nav-tab:hover:not(.active) {
+      background-color: #f0f0f0;
+    }
+
+    .tab-content {
+      background-color: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section h2 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #495057;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #2196F3;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      border-left: 4px solid #2196F3;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2196F3;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #6c757d;
+    }
+
+    .withdrawal-form {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #495057;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #2196F3;
+      box-shadow: 0 0 0 0.2rem rgba(33, 150, 243, 0.25);
+    }
+
+    .commission-list {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .commission-item {
+      padding: 15px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .commission-item:last-child {
+      border-bottom: none;
+    }
+
+    .commission-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .commission-amount {
+      font-weight: bold;
+      color: #4CAF50;
+    }
+
+    .commission-date {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .commission-details {
+      font-size: 14px;
+      color: #495057;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6c757d;
+    }
+
+    .success-message {
+      background-color: #e8f5e8;
+      color: #2e7d32;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .error-message {
+      background-color: #ffebee;
+      color: #c62828;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+
+      .nav-tabs {
+        flex-direction: column;
+      }
+
+      .nav-tab {
+        border-radius: 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .commission-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>代理人管理中心</h1>
+    <div class="user-info">
+      欢迎，<span id="agent-username">代理人</span>
+      <button class="btn btn-secondary" onclick="logout()">退出登录</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('dashboard')">控制台</button>
+      <button class="nav-tab" onclick="switchTab('commissions')">佣金管理</button>
+      <button class="nav-tab" onclick="switchTab('withdrawal')">提现管理</button>
+      <button class="nav-tab" onclick="switchTab('promotion')">推广管理</button>
+    </div>
+
+    <div class="tab-content active" id="dashboard-tab">
+      <div class="section">
+        <h2>账户概览</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="total-sales">¥0</div>
+            <div class="stat-label">总销售额</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="total-commissions">¥0</div>
+            <div class="stat-label">总佣金</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="available-balance">¥0</div>
+            <div class="stat-label">可用余额</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="pending-withdrawals">0</div>
+            <div class="stat-label">待提现</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>最近佣金</h2>
+        <div class="commission-list" id="recent-commissions">
+          <div class="empty-state">
+            暂无佣金记录
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="commissions-tab">
+      <div class="section">
+        <h2>佣金记录</h2>
+        <div class="commission-list" id="commission-history">
+          <div class="empty-state">
+            暂无佣金记录
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="withdrawal-tab">
+      <div class="section">
+        <h2>申请提现</h2>
+        <div class="withdrawal-form">
+          <div id="withdrawal-error" class="error-message" style="display: none;"></div>
+          <div id="withdrawal-success" class="success-message" style="display: none;"></div>
+
+          <form id="withdrawal-form">
+            <div class="form-group">
+              <label for="withdrawal-amount">提现金额</label>
+              <input 
+                type="number" 
+                id="withdrawal-amount" 
+                placeholder="请输入提现金额"
+                min="100"
+                step="10"
+                required
+              >
+              <small style="color: #6c757d; font-size: 12px; margin-top: 5px; display: block;">
+                最低提现金额：100元
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="withdrawal-method">提现方式</label>
+              <select id="withdrawal-method" required>
+                <option value="wechat">微信</option>
+                <option value="alipay">支付宝</option>
+                <option value="bank">银行卡</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="withdrawal-account">账户信息</label>
+              <input 
+                type="text" 
+                id="withdrawal-account" 
+                placeholder="请输入账户信息"
+                required
+              >
+            </div>
+
+            <button type="submit" class="btn btn-primary">提交提现申请</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>提现记录</h2>
+        <div class="commission-list" id="withdrawal-history">
+          <div class="empty-state">
+            暂无提现记录
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="promotion-tab">
+      <div class="section">
+        <h2>推广信息</h2>
+        <div class="commission-list">
+          <div class="commission-item">
+            <div class="commission-header">
+              <div class="commission-label">我的推荐码</div>
+              <div class="commission-value" id="referral-code">--</div>
+            </div>
+            <div class="commission-details">
+              <p>使用此推荐码邀请新代理人注册，可获得额外佣金奖励</p>
+              <button class="btn btn-primary" onclick="copyReferralCode()" style="margin-top: 10px;">复制推荐码</button>
+            </div>
+          </div>
+
+          <div class="commission-item">
+            <div class="commission-header">
+              <div class="commission-label">推广链接</div>
+            </div>
+            <div class="commission-details">
+              <input 
+                type="text" 
+                id="promotion-link" 
+                readonly
+                style="width: 100%; padding: 10px; margin-bottom: 10px;"
+              >
+              <button class="btn btn-primary" onclick="copyPromotionLink()">复制推广链接</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>推广规则</h2>
+        <div class="commission-list">
+          <div class="commission-item">
+            <h3>佣金比例</h3>
+            <ul style="margin: 10px 0 0 20px;">
+              <li>一级代理：15%</li>
+              <li>二级代理：10%</li>
+              <li>三级代理：5%</li>
+            </ul>
+          </div>
+          <div class="commission-item">
+            <h3>提现规则</h3>
+            <ul style="margin: 10px 0 0 20px;">
+              <li>最低提现金额：100元</li>
+              <li>提现周期：T+1到账</li>
+              <li>支持微信、支付宝、银行卡</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量
+    let agentInfo;
+    let currentTab = 'dashboard';
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init() {
+      // 检查登录状态
+      const agentStr = localStorage.getItem('agent');
+      if (!agentStr) {
+        window.location.href = '/agent';
+        return;
+      }
+
+      agentInfo = JSON.parse(agentStr);
+      updateAgentInfo();
+      loadDashboard();
+    }
+
+    // 更新代理人信息
+    function updateAgentInfo() {
+      document.getElementById('agent-username').textContent = agentInfo.username;
+      document.getElementById('referral-code').textContent = agentInfo.referralCode;
+      
+      // 生成推广链接
+      const promotionLink = `${window.location.origin}/register?ref=${agentInfo.referralCode}`;
+      document.getElementById('promotion-link').value = promotionLink;
+    }
+
+    // 加载控制台
+    async function loadDashboard() {
+      try {
+        // 获取统计信息
+        const statsResponse = await fetch(`/api/agent/stats?agentId=${agentInfo.id}`);
+        const statsData = await statsResponse.json();
+
+        if (statsData.success) {
+          const stats = statsData.stats;
+          document.getElementById('total-sales').textContent = `¥${stats.totalSales || 0}`;
+          document.getElementById('total-commissions').textContent = `¥${stats.totalCommissions || 0}`;
+          document.getElementById('pending-withdrawals').textContent = stats.pendingWithdrawals || 0;
+        }
+
+        // 获取代理人信息
+        const agentResponse = await fetch(`/api/agent/info?agentId=${agentInfo.id}`);
+        const agentData = await agentResponse.json();
+
+        if (agentData.success) {
+          const agent = agentData.agent;
+          document.getElementById('available-balance').textContent = `¥${agent.availableBalance || 0}`;
+        }
+
+        // 加载最近佣金
+        loadRecentCommissions();
+
+      } catch (error) {
+        console.error('加载数据失败:', error);
+      }
+    }
+
+    // 加载最近佣金
+    function loadRecentCommissions() {
+      // 这里应该从服务器获取数据
+      const commissionList = document.getElementById('recent-commissions');
+      commissionList.innerHTML = `
+        <div class="empty-state">
+          暂无佣金记录
+        </div>
+      `;
+    }
+
+    // 切换标签
+    function switchTab(tab) {
+      // 隐藏所有标签
+      document.querySelectorAll('.tab-content').forEach(pane => {
+        pane.classList.remove('active');
+      });
+
+      // 显示选中标签
+      document.getElementById(tab + '-tab').classList.add('active');
+
+      // 更新标签状态
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      currentTab = tab;
+
+      // 加载对应内容
+      if (tab === 'commissions') {
+        loadCommissions();
+      } else if (tab === 'withdrawal') {
+        loadWithdrawals();
+      } else if (tab === 'promotion') {
+        loadPromotion();
+      }
+    }
+
+    // 加载佣金记录
+    function loadCommissions() {
+      // 这里应该从服务器获取数据
+      const commissionList = document.getElementById('commission-history');
+      commissionList.innerHTML = `
+        <div class="empty-state">
+          暂无佣金记录
+        </div>
+      `;
+    }
+
+    // 加载提现记录
+    function loadWithdrawals() {
+      // 这里应该从服务器获取数据
+      const withdrawalList = document.getElementById('withdrawal-history');
+      withdrawalList.innerHTML = `
+        <div class="empty-state">
+          暂无提现记录
+        </div>
+      `;
+    }
+
+    // 加载推广信息
+    function loadPromotion() {
+      // 推广信息已在初始化时加载
+    }
+
+    // 处理提现申请
+    async function handleWithdrawal(e) {
+      e.preventDefault();
+
+      const amount = parseFloat(document.getElementById('withdrawal-amount').value);
+      const method = document.getElementById('withdrawal-method').value;
+      const account = document.getElementById('withdrawal-account').value;
+
+      const errorDiv = document.getElementById('withdrawal-error');
+      const successDiv = document.getElementById('withdrawal-success');
+
+      // 验证金额
+      if (amount < 100) {
+        errorDiv.textContent = '最低提现金额为100元';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/agent/withdraw', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            agentId: agentInfo.id,
+            amount,
+            method,
+            accountInfo: account
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          successDiv.textContent = result.message;
+          successDiv.style.display = 'block';
+          errorDiv.style.display = 'none';
+
+          // 清空表单
+          document.getElementById('withdrawal-form').reset();
+
+          // 刷新数据
+          setTimeout(() => {
+            loadDashboard();
+          }, 2000);
+        } else {
+          errorDiv.textContent = result.message;
+          errorDiv.style.display = 'block';
+          successDiv.style.display = 'none';
+        }
+      } catch (error) {
+        console.error('提现申请失败:', error);
+        errorDiv.textContent = '提现申请失败，请重试';
+        errorDiv.style.display = 'block';
+        successDiv.style.display = 'none';
+      }
+    }
+
+    // 复制推荐码
+    function copyReferralCode() {
+      const referralCode = document.getElementById('referral-code').textContent;
+      navigator.clipboard.writeText(referralCode).then(() => {
+        alert('推荐码已复制');
+      }).catch(() => {
+        alert('复制失败，请手动复制');
+      });
+    }
+
+    // 复制推广链接
+    function copyPromotionLink() {
+      const promotionLink = document.getElementById('promotion-link').value;
+      navigator.clipboard.writeText(promotionLink).then(() => {
+        alert('推广链接已复制');
+      }).catch(() => {
+        alert('复制失败，请手动复制');
+      });
+    }
+
+    // 退出登录
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('username');
+      localStorage.removeItem('agent');
+      window.location.href = '/agent';
+    }
+
+    // 绑定提现表单提交事件
+    document.getElementById('withdrawal-form').addEventListener('submit', handleWithdrawal);
+  </script>
+</body>
+</html>

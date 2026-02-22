@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台 - 临时聊天系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 20px 32px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .header-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: white;
+    }
+
+    .header-info h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .header-info p {
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #4a5568;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-danger {
+      background: #fed7d7;
+      color: #c53030;
+    }
+
+    .btn-danger:hover {
+      background: #feb2b2;
+      transform: translateY(-1px);
+    }
+
+    .container {
+      flex: 1;
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 20px;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: #718096;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-tab:hover:not(.active) {
+      background: #f7fafc;
+      color: #4a5568;
+    }
+
+    .tab-content {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      animation: fadeInUp 0.6s ease-out;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #2d3748;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #667eea;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section h2::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border-color: #667eea;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #718096;
+      font-weight: 600;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .data-table thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .data-table th {
+      padding: 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .data-table td {
+      padding: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #4a5568;
+      font-size: 14px;
+    }
+
+    .data-table tbody tr:hover {
+      background: #f7fafc;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-badge.success {
+      background: #c6f6d5;
+      color: #2f855a;
+    }
+
+    .status-badge.warning {
+      background: #fefcbf;
+      color: #744210;
+    }
+
+    .status-badge.error {
+      background: #fed7d7;
+      color: #c53030;
+    }
+
+    .status-badge.info {
+      background: #bee3f8;
+      color: #2b6cb0;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-success {
+      background: #c6f6d5;
+      color: #2f855a;
+    }
+
+    .btn-success:hover {
+      background: #9ae6b4;
+    }
+
+    .btn-info {
+      background: #bee3f8;
+      color: #2b6cb0;
+    }
+
+    .btn-info:hover {
+      background: #90cdf4;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: #718096;
+    }
+
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      fill: #cbd5e0;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .log-container {
+      background: #1a202c;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    .log-time {
+      color: #63b3ed;
+      font-weight: 600;
+    }
+
+    .log-level {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .log-level.info {
+      background: #4299e1;
+      color: white;
+    }
+
+    .log-level.warn {
+      background: #ed8936;
+      color: white;
+    }
+
+    .log-level.error {
+      background: #f56565;
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+        padding: 16px;
+      }
+
+      .header-left {
+        flex-direction: column;
+      }
+
+      .nav-tabs {
+        flex-direction: column;
+        padding: 6px;
+      }
+
+      .nav-tab {
+        width: 100%;
+        padding: 12px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-content {
+        padding: 20px;
+      }
+
+      .data-table {
+        font-size: 12px;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+        </svg>
+      </div>
+      <div class="header-info">
+        <h1>管理后台</h1>
+        <p>临时加密聊天系统</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="user-avatar">A</div>
+        <span>管理员</span>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">退出登录</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('dashboard')">控制台</button>
+      <button class="nav-tab" onclick="switchTab('users')">用户管理</button>
+      <button class="nav-tab" onclick="switchTab('orders')">订单管理</button>
+      <button class="nav-tab" onclick="switchTab('packages')">套餐管理</button>
+      <button class="nav-tab" onclick="switchTab('agents')">代理人管理</button>
+      <button class="nav-tab" onclick="switchTab('monitor')">系统监控</button>
+    </div>
+
+    <div class="tab-content active" id="dashboard-tab">
+      <div class="section">
+        <h2>系统概览</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="total-users">0</div>
+            <div class="stat-label">总用户数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="total-orders">0</div>
+            <div class="stat-label">总订单数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="total-agents">0</div>
+            <div class="stat-label">代理人数量</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="total-revenue">¥0</div>
+            <div class="stat-label">总收入</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>最近活动</h2>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>类型</th>
+                <th>用户名</th>
+                <th>描述</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="recent-activities">
+              <tr>
+                <td>2024-01-01 12:00:00</td>
+                <td>用户注册</td>
+                <td>admin</td>
+                <td>新用户注册</td>
+                <td><span class="status-badge success">成功</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="users-tab">
+      <div class="section">
+        <h2>用户列表</h2>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>角色</th>
+                <th>注册时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="users-table">
+              <tr>
+                <td>1</td>
+                <td>admin</td>
+                <td><span class="status-badge info">管理员</span></td>
+                <td>2024-01-01 00:00:00</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn btn-sm btn-success">编辑</button>
+                    <button class="btn btn-sm btn-danger">删除</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="orders-tab">
+      <div class="section">
+        <h2>订单列表</h2>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>订单编号</th>
+                <th>用户名</th>
+                <th>支付金额</th>
+                <th>订单支付时间</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 40px;">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    <p>暂无订单记录</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="packages-tab">
+      <div class="section">
+        <h2>套餐管理</h2>
+        <div class="action-bar">
+          <button class="btn-primary" onclick="showPackageModal()">+ 新增套餐</button>
+        </div>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>套餐名称</th>
+                <th>时长(分钟)</th>
+                <th>价格(元)</th>
+                <th>描述</th>
+                <th>状态</th>
+                <th>排序</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="packages-table">
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 40px;">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    <p>暂无套餐记录</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="agents-tab">
+      <div class="section">
+        <h2>代理人列表</h2>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>等级</th>
+                <th>佣金率</th>
+                <th>可用余额</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="agents-table">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                    <p>暂无代理人记录</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="monitor-tab">
+      <div class="section">
+        <h2>系统状态</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">正常</div>
+            <div class="stat-label">服务器状态</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">3000</div>
+            <div class="stat-label">运行端口</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">Node.js</div>
+            <div class="stat-label">运行环境</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="uptime">0天</div>
+            <div class="stat-label">运行时间</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>系统日志</h2>
+        <div class="log-container" id="system-logs">
+          <div class="log-entry">
+            <span class="log-time">2024-01-01 12:00:00</span>
+            <span class="log-level info">INFO</span>
+            系统启动成功
+          </div>
+          <div class="log-entry">
+            <span class="log-time">2024-01-01 12:00:01</span>
+            <span class="log-level info">INFO</span>
+            数据库连接成功
+          </div>
+          <div class="log-entry">
+            <span class="log-time">2024-01-01 12:00:02</span>
+            <span class="log-level info">INFO</span>
+            Socket.IO服务启动
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', init);
+
+    function init() {
+      checkAdminAuth();
+      loadDashboard();
+      loadUsers();
+      loadPackages();
+    }
+
+    function checkAdminAuth() {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      if (!token || user.role !== 'admin') {
+        alert('请先以管理员身份登录');
+        window.location.href = '/admin-login.html';
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(pane => {
+        pane.classList.remove('active');
+      });
+
+      document.getElementById(tab + '-tab').classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      if (tab === 'dashboard') {
+        loadDashboard();
+      } else if (tab === 'users') {
+        loadUsers();
+      } else if (tab === 'orders') {
+        loadOrders();
+      } else if (tab === 'agents') {
+        loadAgents();
+      } else if (tab === 'monitor') {
+        loadMonitor();
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const response = await fetch('/api/admin/stats', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          document.getElementById('total-users').textContent = result.stats.totalUsers;
+          document.getElementById('total-orders').textContent = result.stats.totalOrders;
+          document.getElementById('total-agents').textContent = result.stats.totalAgents;
+          document.getElementById('total-revenue').textContent = `¥${result.stats.totalRevenue.toFixed(2)}`;
+          
+          // 更新最近活动
+          const activitiesTable = document.getElementById('recent-activities');
+          if (result.activities && result.activities.length > 0) {
+            activitiesTable.innerHTML = result.activities.map(activity => `
+              <tr>
+                <td>${activity.timestamp}</td>
+                <td>${activity.type}</td>
+                <td>${activity.username || '-'}</td>
+                <td>${activity.description}</td>
+                <td>
+                  <span class="status-badge ${activity.status === 'success' ? 'success' : activity.status === 'error' ? 'error' : 'info'}">
+                    ${activity.status === 'success' ? '成功' : activity.status === 'error' ? '失败' : activity.status}
+                  </span>
+                </td>
+              </tr>
+            `).join('');
+          }
+        }
+      } catch (error) {
+        console.error('加载仪表板失败:', error);
+      }
+    }
+
+    async function loadUsers() {
+      try {
+        const response = await fetch('/api/admin/users', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          const usersTable = document.getElementById('users-table');
+          usersTable.innerHTML = result.users.map(user => `
+            <tr>
+              <td>${user.id.substring(0, 5)}...</td>
+              <td>${user.username}</td>
+              <td><span class="status-badge ${user.role === 'admin' ? 'info' : 'success'}">${user.role === 'admin' ? '管理员' : '普通用户'}</span></td>
+              <td>${user.createdAt ? new Date(user.createdAt).toLocaleString('zh-CN') : '-'}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-sm btn-success" onclick="editUser('${user.id}')">编辑</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}')">删除</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } catch (error) {
+        console.error('加载用户失败:', error);
+      }
+    }
+
+    async function loadOrders() {
+      try {
+        const response = await fetch('/api/admin/orders', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          const ordersTable = document.getElementById('orders-table');
+          
+          if (result.orders.length === 0) {
+            ordersTable.innerHTML = `
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 40px;">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    <p>暂无订单记录</p>
+                  </div>
+                </td>
+              </tr>
+            `;
+          } else {
+            ordersTable.innerHTML = result.orders.map(order => {
+              // 优先使用订单中保存的用户名，然后再根据userId查找
+              const orderUsername = order.userUsername || '';
+              const user = result.users ? result.users.find(u => u.id === order.userId) : null;
+              const userName = orderUsername || (user ? user.username : '未知用户');
+              const paymentTime = order.createdAt ? new Date(order.createdAt).toLocaleString('zh-CN') : '-';
+              const orderTypeLabel = order.isRenewal ? '<span style="color: #667eea; font-size: 12px;">(续费)</span>' : '';
+              
+              return `
+              <tr>
+                <td>${order.id} ${orderTypeLabel}</td>
+                <td>${userName}</td>
+                <td>¥${order.amount.toFixed(2)}</td>
+                <td>${paymentTime}</td>
+                <td>
+                  <span class="status-badge ${order.status === 'paid' ? 'success' : order.status === 'pending' ? 'warning' : 'info'}">
+                    ${order.status === 'paid' ? '已支付' : order.status === 'pending' ? '待支付' : order.status}
+                  </span>
+                </td>
+                <td>
+                  ${order.status === 'pending' ? 
+                    `<button class="btn-sm btn-success" onclick="confirmPayment('${order.id}')">${order.isRenewal ? '确认续费收款' : '确定收款'}</button>
+                    <button class="btn-sm btn-danger" onclick="deleteOrder('${order.id}')">删除订单</button>` : 
+                    order.status === 'paid' ? 
+                    `<button class="btn-sm btn-info" onclick="viewLink('${order.linkId}')">查看链接</button>
+                    <button class="btn-sm btn-danger" onclick="deleteOrder('${order.id}')">删除订单</button>` : 
+                    `<button class="btn-sm btn-danger" onclick="deleteOrder('${order.id}')">删除订单</button>`}
+                </td>
+              </tr>
+            `}).join('');
+          }
+        }
+      } catch (error) {
+        console.error('加载订单失败:', error);
+      }
+    }
+
+    async function loadPackages() {
+      try {
+        const response = await fetch('/api/admin/packages', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          const packagesTable = document.getElementById('packages-table');
+          
+          if (result.packages.length === 0) {
+            packagesTable.innerHTML = `
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 40px;">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    <p>暂无套餐记录</p>
+                  </div>
+                </td>
+              </tr>
+            `;
+          } else {
+            packagesTable.innerHTML = result.packages.map(pkg => `
+              <tr>
+                <td>${pkg.id}</td>
+                <td>${pkg.name}</td>
+                <td>${pkg.duration}</td>
+                <td>¥${pkg.price.toFixed(2)}</td>
+                <td>${pkg.description || '-'}</td>
+                <td>
+                  <span class="status-badge ${pkg.isActive ? 'active' : 'inactive'}">
+                    ${pkg.isActive ? '启用' : '禁用'}
+                  </span>
+                </td>
+                <td>${pkg.sortOrder}</td>
+                <td>
+                  <button class="btn-sm" onclick="editPackage('${pkg.id}')">编辑</button>
+                  <button class="btn-sm btn-danger" onclick="deletePackage('${pkg.id}')">删除</button>
+                </td>
+              </tr>
+            `).join('');
+          }
+        }
+      } catch (error) {
+        console.error('加载套餐失败:', error);
+      }
+    }
+
+    function showPackageModal(packageId = null) {
+      const modal = document.getElementById('package-modal');
+      const form = document.getElementById('package-form');
+      
+      if (packageId !== null) {
+        fetch(`/api/admin/packages`, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        })
+        .then(res => res.json())
+        .then(result => {
+          if (result.success) {
+            const pkg = result.packages.find(p => p.id === packageId);
+            if (pkg) {
+              document.getElementById('package-id').value = pkg.id;
+              document.getElementById('package-name').value = pkg.name;
+              document.getElementById('package-duration').value = pkg.duration;
+              document.getElementById('package-price').value = pkg.price;
+              document.getElementById('package-description').value = pkg.description || '';
+              document.getElementById('package-active').checked = pkg.isActive;
+              document.getElementById('package-sort-order').value = pkg.sortOrder;
+            }
+          }
+        });
+      } else {
+        form.reset();
+        document.getElementById('package-id').value = '';
+      }
+      
+      modal.style.display = 'flex';
+    }
+
+    function hidePackageModal() {
+      document.getElementById('package-modal').style.display = 'none';
+    }
+
+    async function savePackage() {
+      const packageId = document.getElementById('package-id').value;
+      const packageData = {
+        name: document.getElementById('package-name').value,
+        duration: document.getElementById('package-duration').value,
+        price: document.getElementById('package-price').value,
+        description: document.getElementById('package-description').value,
+        isActive: document.getElementById('package-active').checked,
+        sortOrder: document.getElementById('package-sort-order').value
+      };
+      
+      try {
+        const url = packageId ? `/api/admin/packages/${packageId}` : '/api/admin/packages';
+        const method = packageId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify(packageData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert(packageId ? '套餐更新成功' : '套餐创建成功');
+          hidePackageModal();
+          loadPackages();
+        } else {
+          alert(result.message);
+        }
+      } catch (error) {
+        alert('操作失败: ' + error.message);
+      }
+    }
+
+    function editPackage(packageId) {
+      showPackageModal(packageId);
+    }
+
+    async function deletePackage(packageId) {
+      if (!confirm('确定要删除这个套餐吗？')) return;
+      
+      try {
+        const response = await fetch(`/api/admin/packages/${packageId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('套餐删除成功');
+          loadPackages();
+        } else {
+          alert(result.message);
+        }
+      } catch (error) {
+        alert('删除失败: ' + error.message);
+      }
+    }
+
+    async function confirmPayment(orderId) {
+      if (!confirm('确定已收到款项并确认收款？')) return;
+      
+      try {
+        const response = await fetch(`/api/admin/orders/${orderId}/confirm`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('收款确认成功，聊天链接已生成');
+          loadOrders();
+        } else {
+          alert(result.message);
+        }
+      } catch (error) {
+        alert('确认收款失败: ' + error.message);
+      }
+    }
+
+    function viewLink(linkId) {
+      if (!linkId) {
+        alert('链接不存在');
+        return;
+      }
+      
+      const linkUrl = `${window.location.origin}/chat.html?link=${linkId}`;
+      window.open(linkUrl, '_blank');
+    }
+
+    async function deleteOrder(orderId) {
+      if (!confirm('确定要删除此订单吗？此操作不可恢复。')) return;
+      
+      try {
+        const response = await fetch(`/api/admin/orders/${orderId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('订单删除成功');
+          loadOrders();
+        } else {
+          alert(result.message);
+        }
+      } catch (error) {
+        alert('删除订单失败: ' + error.message);
+      }
+    }
+
+    function loadAgents() {
+      const agentsTable = document.getElementById('agents-table');
+      agentsTable.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 40px;">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+              </svg>
+              <p>暂无代理人记录</p>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function loadMonitor() {
+      const uptime = Math.floor(Math.random() * 30) + 1;
+      document.getElementById('uptime').textContent = uptime + '天';
+    }
+
+    async function editUser(userId) {
+      // 编辑用户功能
+      alert('编辑用户功能开发中');
+    }
+
+    async function deleteUser(userId) {
+      if (!confirm('确定要删除此用户吗？此操作不可恢复。')) return;
+      
+      try {
+        const response = await fetch(`/api/admin/users/${userId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('用户删除成功');
+          loadUsers();
+        } else {
+          alert(result.message);
+        }
+      } catch (error) {
+        alert('删除用户失败: ' + error.message);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('username');
+      window.location.href = '/';
+    }
+  </script>
+
+  <div id="package-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">新增套餐</h3>
+        <button class="modal-close" onclick="hidePackageModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="package-form">
+          <input type="hidden" id="package-id">
+          
+          <div class="form-group">
+            <label for="package-name">套餐名称</label>
+            <input type="text" id="package-name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="package-duration">时长（分钟）</label>
+            <input type="number" id="package-duration" required min="1">
+          </div>
+          
+          <div class="form-group">
+            <label for="package-price">价格（元）</label>
+            <input type="number" id="package-price" required min="0" step="0.01">
+          </div>
+          
+          <div class="form-group">
+            <label for="package-description">描述</label>
+            <textarea id="package-description" rows="3"></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="package-active" checked>
+              启用套餐
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label for="package-sort-order">排序</label>
+            <input type="number" id="package-sort-order" value="0" min="0">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="hidePackageModal()">取消</button>
+        <button class="btn-primary" onclick="savePackage()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #718096;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #2d3748;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #4a5568;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-group input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #4a5568;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 4px;
+      border: none;
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #f56565;
+    }
+
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-badge.active {
+      background: #c6f6d5;
+      color: #2f855a;
+    }
+
+    .status-badge.inactive {
+      background: #fed7d7;
+      color: #c53030;
+    }
+
+    .action-bar {
+      margin-bottom: 20px;
+    }
+
+    .action-bar button {
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      transition: transform 0.2s;
+    }
+
+    .action-bar button:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</body>
+</html>

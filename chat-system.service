@@ -1,0 +1,20 @@
+[Unit]
+Description=Chat System Service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/chat-system
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=10
+Environment=NODE_ENV=production
+EnvironmentFile=/var/www/chat-system/.env
+
+StandardOutput=append:/var/log/chat-system/stdout.log
+StandardError=append:/var/log/chat-system/stderr.log
+
+[Install]
+WantedBy=multi-user.target
