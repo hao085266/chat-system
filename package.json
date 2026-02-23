@@ -6,6 +6,11 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "start:prod": "NODE_ENV=production node server.js",
+    "pm2:start": "pm2 start ecosystem.config.js --env production",
+    "pm2:stop": "pm2 stop chat-system",
+    "pm2:restart": "pm2 restart chat-system",
+    "pm2:logs": "pm2 logs chat-system",
     "test": "node test.js",
     "test:coverage": "node test.js --coverage"
   },
